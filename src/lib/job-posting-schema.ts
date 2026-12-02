@@ -23,9 +23,26 @@ export function buildFullDescriptionHtml(
     .map(({ title, text }) => {
       const body = (text ?? '').trim();
       if (!body) return '';
-      const lines = body.split(/\n+/).map(line => escapeHtml(line.trim())).filter(Boolean);
       const heading = title ? `<h3>${escapeHtml(title)}</h3>` : '';
-      return `${heading}<p>${lines.join('<br>')}</p>`;
+      // Lines starting with "- " or "* " are bullet points (same rule as the page itself).
+      let html = '';
+      let list: string[] = [];
+      const flush = () => {
+        if (list.length) html += `<ul>${list.map(item => `<li>${item}</li>`).join('')}</ul>`;
+        list = [];
+      };
+      for (const raw of body.split(/\n+/)) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (/^[-*]\s/.test(line)) {
+          list.push(escapeHtml(line.replace(/^[-*]\s*/, '')));
+        } else {
+          flush();
+          html += `<p>${escapeHtml(line)}</p>`;
+        }
+      }
+      flush();
+      return heading + html;
     })
     .filter(Boolean)
     .join('');
