@@ -15,6 +15,13 @@ const TAGS = [
 
 const PAGES = ['/', '/jobs', '/competitions', '/immigration', '/workers'];
 
+// Detail pages: cache tag prefix (see getCached*ById in src/lib/data.ts) and page path.
+const DETAIL: Record<string, { tag: string; path: string }> = {
+  jobs: { tag: 'job-', path: '/jobs/' },
+  competitions: { tag: 'comp-', path: '/competitions/' },
+  immigration: { tag: 'imm-', path: '/immigration/' },
+};
+
 function isAuthorized(given: string, expected: string): boolean {
   const a = Buffer.from(given);
   const b = Buffer.from(expected);
@@ -35,6 +42,17 @@ export async function POST(request: Request) {
   }
   for (const page of PAGES) {
     revalidatePath(page);
+  }
+
+  // Optional body: { "items": [{ "section": "jobs", "id": "..." }] } → refresh those ad pages too.
+  const body = await request.json().catch(() => null);
+  const items: unknown[] = Array.isArray(body?.items) ? body.items.slice(0, 50) : [];
+  for (const item of items) {
+    const { section, id } = (item ?? {}) as { section?: string; id?: string };
+    const detail = section ? DETAIL[section] : undefined;
+    if (!detail || typeof id !== 'string' || !/^[A-Za-z0-9_-]{6,40}$/.test(id)) continue;
+    revalidateTag(detail.tag + id, { expire: 0 });
+    revalidatePath(detail.path + id);
   }
   return Response.json({ ok: true });
 }
