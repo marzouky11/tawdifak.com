@@ -1,4 +1,4 @@
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { timingSafeEqual } from 'node:crypto';
 
 // Called by the tawdifak-ads GitHub Action right after it publishes new ads,
@@ -12,6 +12,8 @@ const TAGS = [
   'competitions-home', 'competitions-list',
   'immigration-home', 'immigration-list',
 ];
+
+const PAGES = ['/', '/jobs', '/competitions', '/immigration', '/workers'];
 
 function isAuthorized(given: string, expected: string): boolean {
   const a = Buffer.from(given);
@@ -27,8 +29,12 @@ export async function POST(request: Request) {
     return Response.json({ ok: false }, { status: 401 });
   }
 
+  // Expire immediately (not stale-while-revalidate) so the very next visit shows the new ad.
   for (const tag of TAGS) {
-    revalidateTag(tag, 'max');
+    revalidateTag(tag, { expire: 0 });
+  }
+  for (const page of PAGES) {
+    revalidatePath(page);
   }
   return Response.json({ ok: true });
 }
