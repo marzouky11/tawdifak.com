@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { mergeRequirements } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -113,8 +114,7 @@ export function ImmigrationMobileDetails({ post }: ImmigrationMobileDetailsProps
 
     const allOtherSections = [
         post.availablePositions && { id: 'availablePositions', icon: Briefcase, title: "المناصب المتاحة", content: <FormattedText text={post.availablePositions} /> },
-        post.requirements && { id: 'requirements', icon: ClipboardList, title: "الشروط العامة", content: <FormattedText text={post.requirements} /> },
-        post.qualifications && { id: 'qualifications', icon: GraduationCap, title: "المؤهلات المطلوبة", content: <FormattedText text={post.qualifications} /> },
+        mergeRequirements(post.requirements, post.qualifications) && { id: 'requirements', icon: ClipboardList, title: "الشروط والمؤهلات", content: <FormattedText text={mergeRequirements(post.requirements, post.qualifications)} /> },
         post.experience && { id: 'experience', icon: Award, title: "الخبرة المطلوبة", content: <FormattedText text={post.experience} /> },
         post.tasks && { id: 'tasks', icon: CheckSquare, title: "المهام المطلوبة", content: <FormattedText text={post.tasks} /> },
         post.featuresAndOpportunities && { id: 'featuresAndOpportunities', icon: Target, title: "المميزات والفرص", content: <FormattedText text={post.featuresAndOpportunities} /> },

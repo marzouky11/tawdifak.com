@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { mergeRequirements } from '@/lib/utils';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -124,8 +125,7 @@ export function JobMobileDetails({ job }: JobMobileDetailsProps) {
     
     const allOtherSections = [
         job.availablePositions && { id: 'availablePositions', icon: Briefcase, title: "المناصب المتاحة", content: <FormattedText text={job.availablePositions} /> },
-        job.conditions && { id: 'conditions', icon: ClipboardList, title: "الشروط المطلوبة", content: <FormattedText text={job.conditions} /> },
-        job.qualifications && { id: 'qualifications', icon: GraduationCap, title: "المؤهلات المطلوبة", content: <FormattedText text={job.qualifications} /> },
+        mergeRequirements(job.conditions, job.qualifications) && { id: 'conditions', icon: ClipboardList, title: "الشروط والمؤهلات", content: <FormattedText text={mergeRequirements(job.conditions, job.qualifications)} /> },
         job.experience && { id: 'experience', icon: Award, title: "الخبرة المطلوبة", content: <FormattedText text={job.experience} /> },
         job.tasks && { id: 'tasks', icon: CheckSquare, title: "المهام المطلوبة", content: <FormattedText text={job.tasks} /> },
         job.featuresAndOpportunities && { id: 'featuresAndOpportunities', icon: Target, title: "المميزات والفرص", content: <FormattedText text={job.featuresAndOpportunities} /> },

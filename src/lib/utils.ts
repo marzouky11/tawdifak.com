@@ -59,3 +59,19 @@ export function mergeUniqueById<T extends { id: string }>(prev: T[], next: T[]):
   const seen = new Set(prev.map(item => item.id));
   return [...prev, ...next.filter(item => !seen.has(item.id))];
 }
+
+/**
+ * Job offers and immigration posts show conditions and qualifications as one
+ * "الشروط والمؤهلات" section. Older ads may still have both fields: join them,
+ * skipping a part that is empty or already contained in the other.
+ */
+export function mergeRequirements(...parts: (string | null | undefined)[]): string {
+  const result: string[] = [];
+  for (const part of parts) {
+    const text = (part ?? '').trim();
+    if (!text) continue;
+    if (result.some(existing => existing.includes(text))) continue;
+    result.push(text);
+  }
+  return result.join('\n');
+}
