@@ -15,7 +15,7 @@ import { useRouter } from 'next/navigation';
 import { 
     Loader2, Plane, FileText, Globe, MapPin, Users, Calendar, Award, Wallet, Link as LinkIcon, 
     GraduationCap, ClipboardList, Info, Briefcase, Mail, MessageSquare, Instagram,
-    Phone, HelpCircle, Target, CheckSquare, LayoutGrid, X
+    Phone, HelpCircle, Target, CheckSquare, LayoutGrid, X, Building2,
 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ExtraLinksField } from '@/components/extra-links-field';
@@ -43,6 +43,7 @@ const visaTypeOptions: { value: string; label: string }[] = [
 const formSchema = z.object({
   title: z.string().min(5, 'العنوان يجب أن يكون 5 أحرف على الأقل.'),
   targetCountry: z.string().min(2, 'الدولة المستهدفة مطلوبة.'),
+  companyName: z.string().optional(),
   city: z.string().optional(),
   programType: z.enum(programTypeValues).optional(),
   customProgramType: z.string().optional(),
@@ -106,6 +107,7 @@ export function EditImmigrationForm({ post }: EditImmigrationFormProps) {
     defaultValues: {
       title: post?.title || '',
       targetCountry: post?.targetCountry || '',
+      companyName: post?.companyName || '',
       city: post?.city || '',
       programType: isCustomProgramType ? undefined : (post?.programType as ImmigrationProgramType),
       customProgramType: isCustomProgramType ? post?.programType : '',
@@ -213,6 +215,7 @@ export function EditImmigrationForm({ post }: EditImmigrationFormProps) {
         <FormField control={form.control} name="targetAudience" render={({ field }) => (<FormItem><FormLabelIcon icon={Users} label="الفئة المستهدفة" /><FormControl><Input placeholder="طلاب، عمال، مهنيين..." {...field} /></FormControl><FormMessage /></FormItem>)} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField control={form.control} name="targetCountry" render={({ field }) => (<FormItem><FormLabelIcon icon={Globe} label="الدولة المستهدفة" /><FormControl><Input placeholder="مثال: كندا" {...field} /></FormControl><FormMessage /></FormItem>)} />
+            <FormField control={form.control} name="companyName" render={({ field }) => (<FormItem><FormLabelIcon icon={Building2} label="الجهة أو الشركة (اختياري)" /><FormControl><Input placeholder="مثال: Stefan Hair أو وزارة العمل الإسبانية" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>)} />
             <FormField control={form.control} name="city" render={({ field }) => (<FormItem><FormLabelIcon icon={MapPin} label="المدينة (اختياري)" /><FormControl><Input placeholder="مثال: مونتريال" {...field} /></FormControl><FormMessage /></FormItem>)} />
         </div>
         <FormField control={form.control} name="salary" render={({ field }) => (<FormItem><FormLabelIcon icon={Wallet} label="الأجر (اختياري)" /><FormControl><Input placeholder="مثال: 3000 دولار شهريا" {...field} /></FormControl><FormMessage /></FormItem>)} />

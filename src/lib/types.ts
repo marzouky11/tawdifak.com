@@ -140,6 +140,8 @@ export interface ImmigrationPost {
   title: string;
   slug?: string;
   targetCountry: string;
+  /** Employer or organisation behind the opportunity (optional). */
+  companyName?: string;
   city?: string;
   positionsAvailable?: string;
   availablePositions?: string;

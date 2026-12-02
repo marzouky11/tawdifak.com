@@ -70,7 +70,7 @@ function buildImmigrationJsonLd(post: NonNullable<Awaited<ReturnType<typeof getC
       { title: 'طريقة التقديم', text: post.howToApply },
     ], metaDescription),
     datePosted: createdAtDate.toISOString(),
-    hiringOrganization: { '@type': 'Organization', name: 'توظيفك' },
+    hiringOrganization: { '@type': 'Organization', name: post.companyName || '' },
     jobLocation: {
       '@type': 'Place',
       address: {
@@ -151,17 +151,20 @@ export default async function ImmigrationDetailPage({ params }: ImmigrationDetai
 
     const programDetails = getProgramTypeDetails(post.programType);
     const metaDescription = (post.description || `فرصة هجرة إلى ${post.targetCountry} في مجال ${programDetails.label}`).substring(0, 160);
-    const jobPostingJsonLd = buildImmigrationJsonLd(post, SITE_URL, post.title, metaDescription);
+    // Google requires the real employer: without one, no JobPosting data is sent.
+    const jobPostingJsonLd = post.companyName ? buildImmigrationJsonLd(post, SITE_URL, post.title, metaDescription) : null;
 
     return (
         <>
             {/* Structured data for rich results. Rendered here as a real <script>
                 tag — NOT via the metadata `other` field, which only produces
                 <meta> tags and would be invisible to Google. */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd).replace(/</g, '\\u003c') }}
-            />
+            {jobPostingJsonLd && (
+              <script
+                  type="application/ld+json"
+                  dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd).replace(/</g, '\\u003c') }}
+              />
+            )}
             <MobilePageHeader title="فرصة هجرة" isMainHeading={false}>
                 <Plane className="h-5 w-5 text-primary" />
             </MobilePageHeader>

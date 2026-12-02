@@ -7,7 +7,7 @@ import {
   CalendarDays, Target, Link as LinkIcon, ClipboardList, Info, MapPin,
   GraduationCap, Briefcase, Users, Award, Wallet, HelpCircle, Mail, MessageSquare,
   Instagram, Phone, Bookmark, CheckSquare, LayoutGrid, LayoutList, Plane
-} from 'lucide-react';
+, Building2 } from 'lucide-react';
 import type { ImmigrationPost } from '@/lib/types';
 import { ReportAdDialog } from '@/app/jobs/[id]/report-ad-dialog';
 import { SaveAdButton } from '@/app/jobs/[id]/save-ad-button';
@@ -150,6 +150,7 @@ export function ImmigrationDesktopDetails({ post }: ImmigrationDesktopDetailsPro
                 </CardHeader>
                 <CardContent className="p-6 space-y-8">
                      <div className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] justify-center gap-3">
+                        {post.companyName && <InfoItem icon={Building2} label="الجهة" value={post.companyName} color={iconColor} />}
                         <InfoItem icon={LayoutGrid} label="نوع البرنامج" value={programDetails.label} color={iconColor} />
                         {post.positionsAvailable && <InfoItem icon={Users} label="عدد المناصب" value={post.positionsAvailable} color={iconColor} />}
                         {post.visaType && <InfoItem icon={Plane} label="نوع التأشيرة" value={visaTypeTranslations[post.visaType] || post.visaType} color={iconColor} />}
