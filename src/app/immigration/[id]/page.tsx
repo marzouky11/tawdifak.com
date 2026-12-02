@@ -1,4 +1,6 @@
 import React from 'react';
+import { buildFullDescriptionHtml, countryCode, parseBaseSalary, validThroughFrom } from '@/lib/job-posting-schema';
+import { mergeRequirements } from '@/lib/utils';
 import { notFound } from 'next/navigation';
 import { getCachedImmigrationById } from '@/lib/data';
 import type { Metadata } from 'next';
@@ -35,20 +37,13 @@ interface JobPostingJsonLd {
   description: string;
   datePosted: string;
   validThrough?: string;
-  hiringOrganization: {
-    '@type': 'Organization';
-    name: string;
-    sameAs: string;
-  };
+  hiringOrganization: { '@type': 'Organization'; name: string };
   jobLocation: {
     '@type': 'Place';
-    address: {
-      '@type': 'PostalAddress';
-      addressCountry?: string;
-      addressLocality?: string;
-    };
+    address: { '@type': 'PostalAddress'; addressLocality?: string; addressCountry?: string };
   };
-  employmentType: string;
+  employmentType?: string | string[];
+  baseSalary?: ReturnType<typeof parseBaseSalary>;
 }
 
 // Builds the JobPosting structured-data object for a given immigration post.
@@ -57,39 +52,42 @@ interface JobPostingJsonLd {
 // only emits <meta> tags, so JSON-LD must never be passed through `other` —
 // it would silently fail to be recognized by Google as structured data).
 function buildImmigrationJsonLd(post: NonNullable<Awaited<ReturnType<typeof getCachedImmigrationById>>>, baseUrl: string, metaTitle: string, metaDescription: string): JobPostingJsonLd {
+  void baseUrl;
   const createdAtDate = post.createdAt?.toDate ? post.createdAt.toDate() : new Date();
 
-  const jobPostingJsonLd: JobPostingJsonLd = {
+  const jsonLd: JobPostingJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
     title: metaTitle,
-    description: metaDescription,
+    description: buildFullDescriptionHtml([
+      { text: post.description },
+      { title: 'الفئة المستهدفة', text: post.targetAudience },
+      { title: 'المناصب المتاحة', text: post.availablePositions },
+      { title: 'الشروط والمؤهلات', text: mergeRequirements(post.requirements, post.qualifications) },
+      { title: 'الخبرة المطلوبة', text: post.experience },
+      { title: 'المهام', text: post.tasks },
+      { title: 'المميزات', text: post.featuresAndOpportunities },
+      { title: 'طريقة التقديم', text: post.howToApply },
+    ], metaDescription),
     datePosted: createdAtDate.toISOString(),
-    hiringOrganization: {
-      '@type': 'Organization',
-      name: 'توظيفك',
-      sameAs: baseUrl,
-    },
+    hiringOrganization: { '@type': 'Organization', name: 'توظيفك' },
     jobLocation: {
-        '@type': 'Place',
-        address: {
-            '@type': 'PostalAddress',
-            ...(post.targetCountry && { addressCountry: post.targetCountry }),
-            ...(post.city && { addressLocality: post.city }),
-        },
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        ...(post.city && { addressLocality: post.city }),
+        ...(countryCode(post.targetCountry) && { addressCountry: countryCode(post.targetCountry) }),
+      },
     },
-    employmentType: "FULL_TIME", // Using a general valid value
   };
 
-  const expiryDate = post.deadline ? new Date(post.deadline) : new Date(createdAtDate);
-  if (!post.deadline) {
-      expiryDate.setFullYear(expiryDate.getFullYear() + 1);
-  }
-  if (!isNaN(expiryDate.getTime())) {
-      jobPostingJsonLd.validThrough = expiryDate.toISOString();
-  }
+  const salary = parseBaseSalary(post.salary);
+  if (salary) jsonLd.baseSalary = salary;
+  // Only a real deadline becomes validThrough (no invented expiry).
+  const validThrough = validThroughFrom(post.deadline);
+  if (validThrough) jsonLd.validThrough = validThrough;
 
-  return jobPostingJsonLd;
+  return jsonLd;
 }
 
 export async function generateMetadata({ params }: ImmigrationDetailPageProps): Promise<Metadata> {
@@ -162,7 +160,7 @@ export default async function ImmigrationDetailPage({ params }: ImmigrationDetai
                 <meta> tags and would be invisible to Google. */}
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd) }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd).replace(/</g, '\\u003c') }}
             />
             <MobilePageHeader title="فرصة هجرة" isMainHeading={false}>
                 <Plane className="h-5 w-5 text-primary" />

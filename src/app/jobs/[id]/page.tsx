@@ -1,5 +1,7 @@
 
 import React from 'react';
+import { mergeRequirements } from '@/lib/utils';
+import { buildFullDescriptionHtml, countryCode, employmentTypes, parseBaseSalary } from '@/lib/job-posting-schema';
 import { notFound } from 'next/navigation';
 import { getCachedJobById } from '@/lib/data';
 import type { Metadata } from 'next';
@@ -35,36 +37,15 @@ interface JobPostingJsonLd {
   '@type': string;
   title: string;
   description: string;
-  identifier?: {
-    '@type': 'PropertyValue';
-    name: string;
-    value: string;
-  };
   datePosted: string;
   validThrough?: string;
-  hiringOrganization: {
-    '@type': 'Organization';
-    name: string;
-    sameAs: string;
-  };
+  hiringOrganization: { '@type': 'Organization'; name: string };
   jobLocation: {
-      '@type': 'Place';
-      address: {
-          '@type': 'PostalAddress';
-          addressLocality: string;
-          addressCountry: string;
-      };
+    '@type': 'Place';
+    address: { '@type': 'PostalAddress'; addressLocality?: string; addressCountry?: string };
   };
-  employmentType?: string;
-  baseSalary?: {
-    '@type': 'MonetaryAmount';
-    currency: string;
-    value: {
-      '@type': 'QuantitativeValue';
-      value: string;
-      unitText: string;
-    };
-  };
+  employmentType?: string | string[];
+  baseSalary?: ReturnType<typeof parseBaseSalary>;
 }
 
 // Builds the JobPosting structured-data object for a given job. Shared by
@@ -73,48 +54,44 @@ interface JobPostingJsonLd {
 // must never be passed through `other` — it would silently fail to be
 // recognized by Google as structured data).
 function buildJobPostingJsonLd(job: Job, baseUrl: string, metaDescription: string): JobPostingJsonLd {
+  void baseUrl;
   const createdAtDate = (job.createdAt && typeof job.createdAt.toDate === 'function')
     ? job.createdAt.toDate()
     : new Date();
 
-  const jobPostingJsonLd: JobPostingJsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'JobPosting',
-      title: job.title || 'إعلان وظيفة',
-      description: metaDescription,
-      datePosted: createdAtDate.toISOString(),
-      hiringOrganization: {
-        '@type': 'Organization',
-        name: job.companyName || 'توظيفك',
-        sameAs: baseUrl,
+  const jsonLd: JobPostingJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: job.title || 'إعلان وظيفة',
+    // Google requires the full description, not a short excerpt.
+    description: buildFullDescriptionHtml([
+      { text: job.description },
+      { title: 'المناصب المتاحة', text: job.availablePositions },
+      { title: 'الشروط والمؤهلات', text: mergeRequirements(job.conditions, job.qualifications) },
+      { title: 'الخبرة المطلوبة', text: job.experience },
+      { title: 'المهام', text: job.tasks },
+      { title: 'المميزات', text: job.featuresAndOpportunities },
+      { title: 'طريقة التقديم', text: job.howToApply },
+    ], metaDescription),
+    datePosted: createdAtDate.toISOString(),
+    hiringOrganization: { '@type': 'Organization', name: job.companyName || 'توظيفك' },
+    jobLocation: {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        ...(job.city && { addressLocality: job.city }),
+        ...(countryCode(job.country) && { addressCountry: countryCode(job.country) }),
       },
-      jobLocation: {
-          '@type': 'Place',
-          address: {
-              '@type': 'PostalAddress',
-              addressLocality: job.city,
-              addressCountry: job.country,
-          },
-      },
+    },
   };
 
-  const workTypeMapping: { [key in WorkType]: string } = {
-    full_time: 'FULL_TIME',
-    part_time: 'PART_TIME',
-    remote: 'REMOTE',
-    hybrid: 'OTHER',
-    flexible: 'OTHER',
-  };
+  const types = employmentTypes(job.workType, job.contractType);
+  if (types) jsonLd.employmentType = types.length === 1 ? types[0] : types;
+  const salary = parseBaseSalary(job.salary);
+  if (salary) jsonLd.baseSalary = salary;
+  // No validThrough: job offers have no deadline, and an invented expiry date misleads Google.
 
-  if (job.workType && workTypeMapping[job.workType]) {
-      jobPostingJsonLd.employmentType = workTypeMapping[job.workType];
-  }
-
-  const expiryDate = new Date(createdAtDate);
-  expiryDate.setFullYear(expiryDate.getFullYear() + 1); // Set expiry to 1 year from posting
-  jobPostingJsonLd.validThrough = expiryDate.toISOString();
-
-  return jobPostingJsonLd;
+  return jsonLd;
 }
 
 function getJobMetaDescription(job: Job): string {
@@ -175,17 +152,20 @@ export default async function JobDetailPage({ params }: JobDetailPageProps) {
         notFound();
     }
 
-    const jobPostingJsonLd = buildJobPostingJsonLd(job, SITE_URL, getJobMetaDescription(job));
+    // Closed offers must not be sent to Google for Jobs.
+    const jobPostingJsonLd = job.status === 'closed' ? null : buildJobPostingJsonLd(job, SITE_URL, getJobMetaDescription(job));
 
     return (
         <>
             {/* Structured data for Google Jobs / rich results. Rendered here as a
                 real <script> tag — NOT via the metadata `other` field, which only
                 produces <meta> tags and would be invisible to Google. */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd) }}
-            />
+            {jobPostingJsonLd && (
+              <script
+                  type="application/ld+json"
+                  dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd).replace(/</g, '\\u003c') }}
+              />
+            )}
             {/* Common Headers for both mobile and desktop */}
             <MobilePageHeader title="تفاصيل عرض العمل" isMainHeading={false}>
                 <Briefcase className="h-5 w-5 text-primary" />

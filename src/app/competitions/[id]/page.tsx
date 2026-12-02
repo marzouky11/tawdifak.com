@@ -1,4 +1,5 @@
 import React from 'react';
+import { buildFullDescriptionHtml, parseBaseSalary, validThroughFrom } from '@/lib/job-posting-schema';
 import { notFound } from 'next/navigation';
 import { getCachedCompetitionById } from '@/lib/data';
 import type { Metadata } from 'next';
@@ -35,20 +36,13 @@ interface JobPostingJsonLd {
   description: string;
   datePosted: string;
   validThrough?: string;
-  hiringOrganization: {
-    '@type': 'Organization';
-    name: string;
-    sameAs: string;
-  };
+  hiringOrganization: { '@type': 'Organization'; name: string };
   jobLocation: {
     '@type': 'Place';
-    address: {
-      '@type': 'PostalAddress';
-      addressLocality: string;
-      addressCountry: string;
-    };
+    address: { '@type': 'PostalAddress'; addressLocality?: string; addressCountry?: string };
   };
-  employmentType: string;
+  employmentType?: string | string[];
+  baseSalary?: ReturnType<typeof parseBaseSalary>;
 }
 
 // Builds the JobPosting structured-data object for a given competition.
@@ -57,40 +51,39 @@ interface JobPostingJsonLd {
 // only emits <meta> tags, so JSON-LD must never be passed through `other` —
 // it would silently fail to be recognized by Google as structured data).
 function buildCompetitionJsonLd(competition: NonNullable<Awaited<ReturnType<typeof getCachedCompetitionById>>>, baseUrl: string, metaTitle: string, metaDescription: string): JobPostingJsonLd {
+  void baseUrl;
   const createdAtDate = competition.createdAt?.toDate ? competition.createdAt.toDate() : new Date();
 
-  const jobPostingJsonLd: JobPostingJsonLd = {
-      '@context': 'https://schema.org',
-      '@type': 'JobPosting',
-      title: metaTitle,
-      description: metaDescription,
-      datePosted: createdAtDate.toISOString(),
-      hiringOrganization: {
-        '@type': 'Organization',
-        name: competition.organizer,
-        sameAs: baseUrl,
+  const jsonLd: JobPostingJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: metaTitle,
+    description: buildFullDescriptionHtml([
+      { text: competition.description },
+      { title: 'المناصب المتاحة', text: competition.availablePositions },
+      { title: 'الشروط', text: competition.requirements },
+      { title: 'الوثائق المطلوبة', text: competition.documentsNeeded },
+      { title: 'مراحل المباراة', text: competition.competitionStages },
+      { title: 'طريقة التقديم', text: competition.howToApply },
+    ], metaDescription),
+    datePosted: createdAtDate.toISOString(),
+    hiringOrganization: { '@type': 'Organization', name: competition.organizer || 'توظيفك' },
+    jobLocation: {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: competition.location || 'المغرب',
+        addressCountry: 'MA',
       },
-      jobLocation: {
-        '@type': 'Place',
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: competition.location || 'المغرب',
-          addressCountry: 'MA',
-        },
-      },
-      employmentType: "FULL_TIME",
+    },
+    employmentType: 'FULL_TIME',
   };
 
-  if (competition.deadline) {
-    try {
-        const deadlineDate = new Date(competition.deadline.split(' ')[0]);
-        if (!isNaN(deadlineDate.getTime())) {
-            jobPostingJsonLd.validThrough = deadlineDate.toISOString();
-        }
-    } catch(e) { /* ignore date parsing errors */ }
-  }
+  // Real registration deadline only.
+  const validThrough = validThroughFrom(competition.deadline);
+  if (validThrough) jsonLd.validThrough = validThrough;
 
-  return jobPostingJsonLd;
+  return jsonLd;
 }
 
 export async function generateMetadata({ params }: CompetitionDetailPageProps): Promise<Metadata> {
@@ -155,7 +148,7 @@ export default async function CompetitionDetailPage({ params }: CompetitionDetai
                 <meta> tags and would be invisible to Google. */}
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd) }}
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd).replace(/</g, '\\u003c') }}
             />
             <MobilePageHeader title="تفاصيل المباراة" isMainHeading={false}>
                 <Landmark className="h-5 w-5 text-primary" />

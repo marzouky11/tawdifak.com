@@ -1,0 +1,123 @@
+// Helpers for Google "JobPosting" structured data (Google for Jobs).
+// Shared by the job, competition and immigration detail pages.
+
+import type { ContractType, WorkType } from './types';
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/**
+ * Google requires the FULL description (HTML allowed), not a 160-character excerpt.
+ * Builds it from the ad's sections, each with a small heading.
+ */
+export function buildFullDescriptionHtml(
+  sections: { title?: string; text?: string | null }[],
+  fallback: string
+): string {
+  const html = sections
+    .map(({ title, text }) => {
+      const body = (text ?? '').trim();
+      if (!body) return '';
+      const lines = body.split(/\n+/).map(line => escapeHtml(line.trim())).filter(Boolean);
+      const heading = title ? `<h3>${escapeHtml(title)}</h3>` : '';
+      return `${heading}<p>${lines.join('<br>')}</p>`;
+    })
+    .filter(Boolean)
+    .join('');
+  return html || `<p>${escapeHtml(fallback)}</p>`;
+}
+
+/** Only a real, parseable date becomes validThrough (never an invented expiry). */
+export function validThroughFrom(dateText?: string | null): string | undefined {
+  if (!dateText) return undefined;
+  const match = String(dateText).match(/\d{4}-\d{2}-\d{2}/);
+  if (!match) return undefined;
+  const date = new Date(`${match[0]}T23:59:59Z`);
+  return isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
+const COUNTRY_CODES: Record<string, string> = {
+  'المغرب': 'MA', 'الجزائر': 'DZ', 'تونس': 'TN', 'مصر': 'EG', 'السعودية': 'SA',
+  'المملكة العربية السعودية': 'SA', 'الإمارات': 'AE', 'الإمارات العربية المتحدة': 'AE',
+  'قطر': 'QA', 'الكويت': 'KW', 'عمان': 'OM', 'سلطنة عمان': 'OM', 'البحرين': 'BH',
+  'فرنسا': 'FR', 'إسبانيا': 'ES', 'اسبانيا': 'ES', 'إيطاليا': 'IT', 'ايطاليا': 'IT',
+  'ألمانيا': 'DE', 'المانيا': 'DE', 'بلجيكا': 'BE', 'هولندا': 'NL', 'البرتغال': 'PT',
+  'سويسرا': 'CH', 'النمسا': 'AT', 'بولندا': 'PL', 'كرواتيا': 'HR', 'اليونان': 'GR',
+  'المملكة المتحدة': 'GB', 'بريطانيا': 'GB', 'إيرلندا': 'IE', 'ايرلندا': 'IE',
+  'السويد': 'SE', 'النرويج': 'NO', 'الدنمارك': 'DK', 'فنلندا': 'FI', 'مالطا': 'MT',
+  'كندا': 'CA', 'الولايات المتحدة': 'US', 'أمريكا': 'US', 'أستراليا': 'AU', 'استراليا': 'AU',
+  'نيوزيلندا': 'NZ', 'اليابان': 'JP', 'كوريا الجنوبية': 'KR', 'روسيا': 'RU', 'تركيا': 'TR',
+  'رومانيا': 'RO', 'بلغاريا': 'BG', 'التشيك': 'CZ', 'المجر': 'HU', 'هنغاريا': 'HU',
+  'لوكسمبورغ': 'LU', 'سلوفينيا': 'SI', 'سلوفاكيا': 'SK', 'ليتوانيا': 'LT', 'لاتفيا': 'LV', 'إستونيا': 'EE',
+};
+
+/** Google prefers ISO 3166 country codes ("MA"), so known Arabic names are converted. */
+export function countryCode(country?: string | null): string | undefined {
+  const name = (country ?? '').trim();
+  if (!name) return undefined;
+  return COUNTRY_CODES[name] ?? name;
+}
+
+/** employmentType values understood by Google, from the ad's work type and contract type. */
+export function employmentTypes(workType?: WorkType, contractType?: ContractType): string[] | undefined {
+  const types = new Set<string>();
+  if (workType === 'full_time') types.add('FULL_TIME');
+  if (workType === 'part_time') types.add('PART_TIME');
+  if (contractType === 'internship' || contractType === 'apprenticeship') types.add('INTERN');
+  if (contractType === 'temporary' || contractType === 'seasonal' || contractType === 'fixed_term') types.add('TEMPORARY');
+  if (contractType === 'project') types.add('CONTRACTOR');
+  return types.size ? [...types] : undefined;
+}
+
+const CURRENCIES: [RegExp, string][] = [
+  [/دولار\s*أسترالي|دولار\s*استرالي|AUD/i, 'AUD'],
+  [/دولار\s*كندي|CAD/i, 'CAD'],
+  [/درهم\s*إماراتي|درهم\s*اماراتي|AED/i, 'AED'],
+  [/ريال\s*سعودي|SAR/i, 'SAR'],
+  [/ريال\s*قطري|QAR/i, 'QAR'],
+  [/جنيه\s*إسترليني|جنيه\s*استرليني|GBP|£/i, 'GBP'],
+  [/فرنك\s*سويسري|CHF/i, 'CHF'],
+  [/يورو|EUR|€/i, 'EUR'],
+  [/دولار|USD|\$/i, 'USD'],
+  [/درهم|MAD|DH/i, 'MAD'],
+];
+
+const UNITS: [RegExp, string][] = [
+  [/ساعة|hour/i, 'HOUR'],
+  [/يوم|يومياً|يوميا|day/i, 'DAY'],
+  [/أسبوع|اسبوع|أسبوعياً|week/i, 'WEEK'],
+  [/شهر|شهرياً|شهريا|month/i, 'MONTH'],
+  [/سنة|سنوياً|سنويا|عام|year/i, 'YEAR'],
+];
+
+/**
+ * Turns a short salary text such as «60 إلى 80 ألف دولار أسترالي سنوياً» or
+ * «4000 درهم شهرياً» into Google's baseSalary. Returns undefined unless the
+ * amount, currency and period are all clearly present (no guessing).
+ */
+export function parseBaseSalary(salary?: string | null) {
+  const text = (salary ?? '').replace(/[٬,](?=\d{3})/g, '').replace(/(\d)\s(?=\d{3}\b)/g, '$1').trim();
+  if (!text) return undefined;
+
+  const currency = CURRENCIES.find(([re]) => re.test(text))?.[1];
+  const unitText = UNITS.find(([re]) => re.test(text))?.[1];
+  if (!currency || !unitText) return undefined;
+
+  const numbers = (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map(n => Number(n.replace(',', '.')));
+  if (numbers.length === 0 || numbers.length > 2) return undefined;
+  const multiplier = /مليون/.test(text) ? 1_000_000 : /ألف|الف|آلاف|k\b/i.test(text) ? 1_000 : 1;
+  const values = numbers.map(n => (n < 1000 && multiplier > 1 ? n * multiplier : n));
+  if (values.some(v => !Number.isFinite(v) || v <= 0)) return undefined;
+
+  const value =
+    values.length === 2
+      ? { '@type': 'QuantitativeValue' as const, minValue: Math.min(...values), maxValue: Math.max(...values), unitText }
+      : { '@type': 'QuantitativeValue' as const, value: values[0], unitText };
+
+  return { '@type': 'MonetaryAmount' as const, currency, value };
+}
