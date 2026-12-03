@@ -138,3 +138,46 @@ export function parseBaseSalary(salary?: string | null) {
 
   return { '@type': 'MonetaryAmount' as const, currency, value };
 }
+
+/* ---------- Moroccan region (addressRegion) from the city ---------- */
+
+const MA_REGIONS: Record<string, string[]> = {
+  'طنجة تطوان الحسيمة': ['طنجة', 'تطوان', 'الحسيمة', 'العرائش', 'القصر الكبير', 'أصيلة', 'شفشاون', 'وزان', 'الفنيدق', 'المضيق', 'مرتيل', 'tanger', 'tangier', 'tetouan', 'al hoceima', 'larache', 'ksar el kebir', 'asilah', 'chefchaouen', 'ouazzane', 'fnideq', 'mdiq', 'martil'],
+  'الشرق': ['وجدة', 'الناظور', 'بركان', 'تاوريرت', 'جرادة', 'فجيج', 'بوعرفة', 'الدريوش', 'جرسيف', 'السعيدية', 'زايو', 'oujda', 'nador', 'berkane', 'taourirt', 'jerada', 'figuig', 'driouch', 'guercif', 'saidia'],
+  'فاس مكناس': ['فاس', 'مكناس', 'تازة', 'إفران', 'الحاجب', 'صفرو', 'بولمان', 'ميسور', 'تاونات', 'مولاي يعقوب', 'أزرو', 'fes', 'fez', 'meknes', 'taza', 'ifrane', 'el hajeb', 'sefrou', 'boulemane', 'missour', 'taounate', 'azrou'],
+  'الرباط سلا القنيطرة': ['الرباط', 'سلا', 'القنيطرة', 'تمارة', 'الصخيرات', 'الخميسات', 'سيدي قاسم', 'سيدي سليمان', 'سيدي يحيى الغرب', 'سوق الأربعاء', 'rabat', 'sale', 'kenitra', 'temara', 'skhirat', 'khemisset', 'sidi kacem', 'sidi slimane'],
+  'بني ملال خنيفرة': ['بني ملال', 'خنيفرة', 'خريبكة', 'الفقيه بن صالح', 'أزيلال', 'قصبة تادلة', 'وادي زم', 'beni mellal', 'khenifra', 'khouribga', 'fquih ben salah', 'azilal', 'kasba tadla', 'oued zem'],
+  'الدار البيضاء سطات': ['الدار البيضاء', 'المحمدية', 'الجديدة', 'سطات', 'برشيد', 'النواصر', 'مديونة', 'بنسليمان', 'بن سليمان', 'سيدي بنور', 'بوسكورة', 'casablanca', 'mohammedia', 'el jadida', 'settat', 'berrechid', 'nouaceur', 'mediouna', 'benslimane', 'sidi bennour', 'bouskoura'],
+  'مراكش آسفي': ['مراكش', 'آسفي', 'اسفي', 'الصويرة', 'قلعة السراغنة', 'شيشاوة', 'الحوز', 'الرحامنة', 'ابن جرير', 'بن جرير', 'اليوسفية', 'marrakech', 'marrakesh', 'safi', 'essaouira', 'kelaa des sraghna', 'chichaoua', 'al haouz', 'ben guerir', 'youssoufia'],
+  'درعة تافيلالت': ['الراشيدية', 'ورزازات', 'زاكورة', 'تنغير', 'ميدلت', 'أرفود', 'الريصاني', 'errachidia', 'ouarzazate', 'zagora', 'tinghir', 'midelt', 'erfoud', 'rissani'],
+  'سوس ماسة': ['أكادير', 'اكادير', 'إنزكان', 'انزكان', 'أيت ملول', 'تارودانت', 'تزنيت', 'طاطا', 'اشتوكة أيت باها', 'بيوكرى', 'الدشيرة', 'agadir', 'inezgane', 'ait melloul', 'taroudant', 'tiznit', 'tata', 'biougra', 'dcheira'],
+  'كلميم واد نون': ['كلميم', 'طانطان', 'سيدي إفني', 'أسا الزاك', 'أسا', 'guelmim', 'tan-tan', 'tan tan', 'sidi ifni', 'assa zag'],
+  'العيون الساقية الحمراء': ['العيون', 'بوجدور', 'طرفاية', 'السمارة', 'المرسى', 'laayoune', 'boujdour', 'tarfaya', 'smara', 'el marsa'],
+  'الداخلة وادي الذهب': ['الداخلة', 'أوسرد', 'dakhla', 'aousserd'],
+};
+
+function normalizePlace(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')          // accents (Latin)
+    .replace(/[ً-ْ]/g, '')                            // Arabic diacritics
+    .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+    .replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+const CITY_TO_REGION = new Map<string, string>();
+for (const [region, cities] of Object.entries(MA_REGIONS)) {
+  for (const c of cities) CITY_TO_REGION.set(normalizePlace(c), region);
+}
+
+/** Region of a Moroccan city, only when the city is known (never guessed). */
+export function moroccanRegion(city?: string | null, country?: string | null): string | undefined {
+  if (!city || countryCode(country) !== 'MA') return undefined;
+  const full = normalizePlace(city);
+  if (CITY_TO_REGION.has(full)) return CITY_TO_REGION.get(full);
+  for (const part of city.split(/[،,/|]| - /)) {
+    const hit = CITY_TO_REGION.get(normalizePlace(part));
+    if (hit) return hit;
+  }
+  return undefined;
+}

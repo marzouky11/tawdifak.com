@@ -148,12 +148,12 @@ export function ImmigrationMobileDetails({ post }: ImmigrationMobileDetailsProps
                 <CardContent className="p-4 space-y-6">
                      <div className="grid grid-cols-2 gap-3">
                         {post.companyName && <InfoItem icon={Building2} label="الجهة" value={post.companyName} color={iconColor} />}
+                        <InfoItem icon={MapPin} label="الموقع" value={`${post.targetCountry}${post.city ? ', ' + post.city : ''}`} color={iconColor} />
                         <InfoItem icon={LayoutGrid} label="نوع البرنامج" value={programDetails.label} color={iconColor} />
-                        {post.positionsAvailable && <InfoItem icon={Users} label="عدد المناصب" value={post.positionsAvailable} color={iconColor} />}
                         {post.visaType && <InfoItem icon={Plane} label="نوع التأشيرة" value={visaTypeTranslations[post.visaType] || post.visaType} color={iconColor} />}
                         <InfoItem icon={Users} label="الفئة المستهدفة" value={post.targetAudience} color={iconColor} />
-                        <InfoItem icon={MapPin} label="الموقع" value={`${post.targetCountry}${post.city ? ', ' + post.city : ''}`} color={iconColor} />
-                         {post.salary && <InfoItem icon={Wallet} label="الأجر" value={post.salary} color={iconColor} />}
+                        {post.salary && <InfoItem icon={Wallet} label="الأجر" value={post.salary} color={iconColor} />}
+                        {post.positionsAvailable && <InfoItem icon={Users} label="عدد المناصب" value={post.positionsAvailable} color={iconColor} />}
                         {post.deadline && <InfoItem icon={CalendarDays} label="آخر أجل" value={post.deadline} color={iconColor} />}
                     </div>
                     

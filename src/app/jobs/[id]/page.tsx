@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { mergeRequirements } from '@/lib/utils';
-import { buildFullDescriptionHtml, countryCode, employmentTypes, parseBaseSalary } from '@/lib/job-posting-schema';
+import { buildFullDescriptionHtml, countryCode, employmentTypes, moroccanRegion, parseBaseSalary } from '@/lib/job-posting-schema';
 import { notFound } from 'next/navigation';
 import { getCachedJobById } from '@/lib/data';
 import type { Metadata } from 'next';
@@ -42,7 +42,7 @@ interface JobPostingJsonLd {
   hiringOrganization: { '@type': 'Organization'; name: string };
   jobLocation: {
     '@type': 'Place';
-    address: { '@type': 'PostalAddress'; addressLocality?: string; addressCountry?: string };
+    address: { '@type': 'PostalAddress'; addressLocality?: string; addressRegion?: string; addressCountry?: string };
   };
   employmentType?: string | string[];
   baseSalary?: ReturnType<typeof parseBaseSalary>;
@@ -80,6 +80,7 @@ function buildJobPostingJsonLd(job: Job, baseUrl: string, metaDescription: strin
       address: {
         '@type': 'PostalAddress',
         ...(job.city && { addressLocality: job.city }),
+        ...(moroccanRegion(job.city, job.country) && { addressRegion: moroccanRegion(job.city, job.country) }),
         ...(countryCode(job.country) && { addressCountry: countryCode(job.country) }),
       },
     },

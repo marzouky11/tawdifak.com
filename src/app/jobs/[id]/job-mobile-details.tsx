@@ -161,11 +161,11 @@ export function JobMobileDetails({ job }: JobMobileDetailsProps) {
                         <div className="grid grid-cols-2 gap-3">
                             {job.companyName && <InfoItem icon={Building2} label="الشركة" value={job.companyName} color={categoryColor} />}
                             {categoryName && <InfoItem icon={LayoutGrid} label="مجال الوظيفة" value={categoryName} color={categoryColor} />}
-                            {job.openPositions && <InfoItem icon={Users2} label="عدد المناصب" value={job.openPositions} color={categoryColor} />}
                             <InfoItem icon={MapPin} label="الموقع" value={`${job.country}, ${job.city}`} color={categoryColor} />
-                        {translatedContractType && <InfoItem icon={FileSignature} label="نوع العقد" value={translatedContractType} color={categoryColor} />}
+                            {translatedContractType && <InfoItem icon={FileSignature} label="نوع العقد" value={translatedContractType} color={categoryColor} />}
                             {translatedWorkType && <InfoItem icon={Clock} label="نوع الدوام" value={translatedWorkType} color={categoryColor} />}
                             <InfoItem icon={Wallet} label="الأجر" value={job.salary ? job.salary : 'عند الطلب'} color={categoryColor} />
+                            {job.openPositions && <InfoItem icon={Users2} label="عدد المناصب" value={job.openPositions} color={categoryColor} />}
                         </div>
                         
                         {hasDetails && (

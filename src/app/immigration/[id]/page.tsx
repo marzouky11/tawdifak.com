@@ -1,5 +1,5 @@
 import React from 'react';
-import { buildFullDescriptionHtml, countryCode, parseBaseSalary, validThroughFrom } from '@/lib/job-posting-schema';
+import { buildFullDescriptionHtml, countryCode, moroccanRegion, parseBaseSalary, validThroughFrom } from '@/lib/job-posting-schema';
 import { mergeRequirements } from '@/lib/utils';
 import { notFound } from 'next/navigation';
 import { getCachedImmigrationById } from '@/lib/data';
@@ -40,7 +40,7 @@ interface JobPostingJsonLd {
   hiringOrganization: { '@type': 'Organization'; name: string };
   jobLocation: {
     '@type': 'Place';
-    address: { '@type': 'PostalAddress'; addressLocality?: string; addressCountry?: string };
+    address: { '@type': 'PostalAddress'; addressLocality?: string; addressRegion?: string; addressCountry?: string };
   };
   employmentType?: string | string[];
   baseSalary?: ReturnType<typeof parseBaseSalary>;
@@ -76,6 +76,7 @@ function buildImmigrationJsonLd(post: NonNullable<Awaited<ReturnType<typeof getC
       address: {
         '@type': 'PostalAddress',
         ...(post.city && { addressLocality: post.city }),
+        ...(moroccanRegion(post.city, post.targetCountry) && { addressRegion: moroccanRegion(post.city, post.targetCountry) }),
         ...(countryCode(post.targetCountry) && { addressCountry: countryCode(post.targetCountry) }),
       },
     },

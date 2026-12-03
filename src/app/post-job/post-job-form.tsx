@@ -534,7 +534,6 @@ export function PostJobForm({ categories, job, preselectedType }: PostJobFormPro
             <div className="relative flex items-center"><div className="flex-grow border-t border-border"></div><span className="flex-shrink mx-4 text-xs text-muted-foreground">أو</span><div className="flex-grow border-t border-border"></div></div>
             <FormField control={form.control} name="customCategory" render={({ field }) => (<FormItem><FormControl><Input placeholder="أدخل فئة مخصصة إذا لم تجدها في القائمة" {...field} onChange={(e) => {field.onChange(e); if (e.target.value) {form.setValue('categoryId', '');}}} disabled={!!categoryId}/></FormControl><FormMessage /></FormItem>)} />
         </div>
-        <FormField control={form.control} name="openPositions" render={({ field }) => (<FormItem><FormLabelIcon icon={Users2Icon} label="عدد المناصب (اختياري)" /><FormControl><Input type="number" placeholder="مثال: 3" {...field} value={field.value ?? ''} onChange={e => field.onChange(e.target.value === '' ? '' : +e.target.value)} /></FormControl><FormMessage /></FormItem>)} />
         <div className="space-y-4">
             <FormLabelIcon icon={MapPin} label="الموقع" />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -553,6 +552,7 @@ export function PostJobForm({ categories, job, preselectedType }: PostJobFormPro
            <FormItem><FormLabelIcon icon={Clock} label="نوع الدوام" /><Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue placeholder="اختر نوع الدوام" /></SelectTrigger></FormControl><SelectContent>{workTypeOptions.map(opt => (<SelectItem key={opt.value} value={opt.value} className="focus:bg-transparent focus:text-inherit data-[highlighted]:bg-transparent data-[highlighted]:text-inherit data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground">{opt.label}</SelectItem>))}</SelectContent></Select><FormMessage /></FormItem>
          )} />
          <FormField control={form.control} name="salary" render={({ field }) => (<FormItem><FormLabelIcon icon={Wallet} label="الأجر (اختياري)" /><FormControl><Input placeholder="مثال: 5000 درهم / شهري" {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>)} />
+        <FormField control={form.control} name="openPositions" render={({ field }) => (<FormItem><FormLabelIcon icon={Users2Icon} label="عدد المناصب (اختياري)" /><FormControl><Input type="number" placeholder="مثال: 3" {...field} value={field.value ?? ''} onChange={e => field.onChange(e.target.value === '' ? '' : +e.target.value)} /></FormControl><FormMessage /></FormItem>)} />
     </div>
   );
 
