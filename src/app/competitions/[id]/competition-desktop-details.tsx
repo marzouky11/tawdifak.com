@@ -210,7 +210,7 @@ export function CompetitionDesktopDetails({ competition }: CompetitionDesktopDet
                             </Button>
                         ))}
                         {competition.fileUrl && (
-                            <Button asChild size="lg" variant="outline" className="text-base py-6 active:scale-95 transition-transform font-semibold">
+                            <Button asChild size="lg" className="bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#DBEAFE] text-base py-6 active:scale-95 transition-transform font-semibold">
                                 <a href={competition.fileUrl} target="_blank" rel="noopener noreferrer">
                                     <FileUp className="ml-2 h-5 w-5" />
                                     تحميل إعلان المباراة (PDF)
@@ -218,7 +218,7 @@ export function CompetitionDesktopDetails({ competition }: CompetitionDesktopDet
                             </Button>
                         )}
                          {competition.email && (
-                            <Button asChild size="lg" className="bg-[#E11D48] hover:bg-[#E11D48]/90 text-white text-base py-6 active:scale-95 transition-transform font-semibold">
+                            <Button asChild size="lg" className="bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#DBEAFE] text-base py-6 active:scale-95 transition-transform font-semibold">
                                 <a href={`mailto:${competition.email}`}>
                                     <Mail className="ml-2 h-5 w-5" />
                                     التواصل عبر البريد الإلكتروني
