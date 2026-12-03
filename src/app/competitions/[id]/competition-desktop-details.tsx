@@ -33,10 +33,10 @@ const InfoItem = ({ icon: Icon, label, value, color, href, isDate }: { icon: Rea
     return content;
 };
 
-const DetailSectionCard = ({ icon: Icon, title, color, children, className }: { icon: React.ElementType, title: string, color?: string, children: React.ReactNode, className?: string }) => {
+const DetailSectionCard = ({ icon: Icon, title, color, children, className, id }: { icon: React.ElementType, title: string, color?: string, children: React.ReactNode, className?: string, id?: string }) => {
     if (!children) return null;
     return (
-        <Card className={className}>
+        <Card id={id} className={cn('scroll-mt-24', className)}>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-xl" style={{color}}>
                     <Icon className="h-5 w-5" />
@@ -170,6 +170,7 @@ export function CompetitionDesktopDetails({ competition }: CompetitionDesktopDet
                                 {allOtherSections.map((section, index) => (
                                     <DetailSectionCard 
                                         key={section.id} 
+                                        id={section.id === 'howToApply' ? 'how-to-apply' : undefined}
                                         icon={section.icon} 
                                         title={section.title} 
                                         color={sectionColor}
@@ -222,6 +223,14 @@ export function CompetitionDesktopDetails({ competition }: CompetitionDesktopDet
                                 <a href={`mailto:${competition.email}`}>
                                     <Mail className="ml-2 h-5 w-5" />
                                     التواصل عبر البريد الإلكتروني
+                                </a>
+                            </Button>
+                        )}
+                        {!(!!competition.officialLink || (competition.extraLinks || []).length > 0 || !!competition.fileUrl || !!competition.email) && competition.howToApply && (
+                            <Button asChild size="lg" className="bg-[#2563EB] hover:bg-[#2563EB]/90 text-white font-semibold text-base py-6 active:scale-95 transition-transform">
+                                <a href="#how-to-apply">
+                                    <HelpCircle className="ml-2 h-5 w-5" />
+                                    طريقة التسجيل
                                 </a>
                             </Button>
                         )}

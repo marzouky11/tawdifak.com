@@ -41,10 +41,10 @@ const InfoItem = ({ icon: Icon, label, value, color }: { icon: React.ElementType
     );
 };
 
-const DetailSection = ({ icon: Icon, title, color, children }: { icon: React.ElementType, title: string, color?: string, children: React.ReactNode }) => {
+const DetailSection = ({ icon: Icon, title, color, children, id }: { icon: React.ElementType, title: string, color?: string, children: React.ReactNode, id?: string }) => {
     if (!children) return null;
     return (
-        <div>
+        <div id={id} className="scroll-mt-24">
             <h3 className="text-xl font-bold flex items-center gap-2 mb-3" style={{color}}>
                 <Icon className="h-5 w-5" />
                 {title}
@@ -169,7 +169,7 @@ export function ImmigrationMobileDetails({ post }: ImmigrationMobileDetailsProps
                                 {allOtherSections.map((section, index) => (
                                     <React.Fragment key={section.id}>
                                         {(index > 0 || !!descriptionSection) && <Separator />}
-                                        <DetailSection icon={section.icon} title={section.title} color={sectionColor}>{section.content}</DetailSection>
+                                        <DetailSection id={section.id === 'howToApply' ? 'how-to-apply' : undefined} icon={section.icon} title={section.title} color={sectionColor}>{section.content}</DetailSection>
                                     </React.Fragment>
                                 ))}
                             </div>
@@ -213,6 +213,14 @@ export function ImmigrationMobileDetails({ post }: ImmigrationMobileDetailsProps
                             </a>
                         </Button>
                     )})}
+                    {!(!!post.applyUrl || (post.extraLinks || []).length > 0 || contactButtons.length > 0) && post.howToApply && (
+                        <Button asChild size="lg" className="bg-[#2563EB] hover:bg-[#2563EB]/90 text-white font-semibold text-base py-6 active:scale-95 transition-transform">
+                            <a href="#how-to-apply">
+                                <HelpCircle className="ml-2 h-5 w-5" />
+                                كيفية التقديم
+                            </a>
+                        </Button>
+                    )}
                 </CardContent>
             </Card>
 
