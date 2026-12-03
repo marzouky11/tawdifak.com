@@ -31,9 +31,9 @@ const toastVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-white/95 border-slate-100 text-slate-900 shadow-slate-200/50",
-        destructive: "bg-white/95 border-red-500/20 text-slate-900 shadow-red-500/10",
-        success: "bg-white/95 border-emerald-500/20 text-slate-900 shadow-emerald-500/10",
+        default: "bg-white/95 border-slate-100 text-slate-900 shadow-slate-200/50 dark:bg-slate-900/95 dark:border-slate-700 dark:text-slate-100 dark:shadow-black/40",
+        destructive: "bg-white/95 border-red-500/20 text-slate-900 shadow-red-500/10 dark:bg-slate-900/95 dark:border-red-500/40 dark:text-slate-100 dark:shadow-black/40",
+        success: "bg-white/95 border-emerald-500/20 text-slate-900 shadow-emerald-500/10 dark:bg-slate-900/95 dark:border-emerald-500/40 dark:text-slate-100 dark:shadow-black/40",
       },
     },
     defaultVariants: {
@@ -64,7 +64,7 @@ const ToastAction = React.forwardRef<
   <ToastPrimitives.Action
     ref={ref}
     className={cn(
-      "inline-flex h-8 shrink-0 items-center justify-center rounded-lg border bg-slate-900 px-3 text-[10px] font-bold text-white ring-offset-background transition-colors hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+      "inline-flex h-8 shrink-0 items-center justify-center rounded-lg border bg-slate-900 px-3 text-[10px] font-bold text-white ring-offset-background transition-colors hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
       className
     )}
     {...props}
@@ -79,7 +79,7 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute left-2 top-2 rounded-lg p-1 text-slate-400 opacity-0 transition-opacity hover:text-slate-900 focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100",
+      "absolute left-2 top-2 rounded-lg p-1 text-slate-400 opacity-0 transition-opacity hover:text-slate-900 dark:hover:text-slate-100 focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100",
       className
     )}
     toast-close=""
