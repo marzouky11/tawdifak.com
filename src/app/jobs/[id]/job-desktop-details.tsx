@@ -121,10 +121,10 @@ export function JobDesktopDetails({ job }: JobDesktopDetailsProps) {
     const finalIconName = category?.iconName || 'Briefcase';
 
     const contactButtons = [
-        job.phone && { type: 'phone', href: `tel:${job.phone}`, label: 'اتصال', icon: Phone, className: 'bg-[#22C55E] hover:bg-[#22C55E]/90' },
-        job.whatsapp && { type: 'whatsapp', href: `https://wa.me/${job.whatsapp.replace(/\+/g, '')}`, label: 'واتساب', icon: MessageSquare, className: 'bg-[#25D366] hover:bg-[#25D366]/90' },
-        job.email && { type: 'email', href: `mailto:${job.email}`, label: 'البريد الإلكتروني', icon: Mail, className: 'bg-[#EA4335] hover:bg-[#EA4335]/90' },
-        job.instagram && { type: 'instagram', href: `https://instagram.com/${job.instagram.replace(/@/g, '')}`, label: 'إنستغرام', icon: Instagram, className: 'bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] hover:opacity-90' },
+        job.phone && { type: 'phone', href: `tel:${job.phone}`, label: 'اتصال', icon: Phone, className: 'bg-[#0D9488] hover:bg-[#0D9488]/90' },
+        job.whatsapp && { type: 'whatsapp', href: `https://wa.me/${job.whatsapp.replace(/\+/g, '')}`, label: 'واتساب', icon: MessageSquare, className: 'bg-[#16A34A] hover:bg-[#16A34A]/90' },
+        job.email && { type: 'email', href: `mailto:${job.email}`, label: 'البريد الإلكتروني', icon: Mail, className: 'bg-[#E11D48] hover:bg-[#E11D48]/90' },
+        job.instagram && { type: 'instagram', href: `https://instagram.com/${job.instagram.replace(/@/g, '')}`, label: 'إنستغرام', icon: Instagram, className: 'bg-gradient-to-tr from-[#F97316] via-[#DB2777] to-[#7C3AED] hover:opacity-90' },
         job.applyUrl && { type: 'applyUrl', href: job.applyUrl, label: 'تسجيل عبر الموقع', icon: LinkIcon, className: 'bg-[#2563EB] hover:bg-[#2563EB]/90' },
         ...(job.extraLinks || []).map(link => ({ type: `extraLink-${link.id}`, href: link.url, label: link.title, icon: LinkIcon, className: 'bg-[#2563EB] hover:bg-[#2563EB]/90' })),
     ].filter(Boolean);

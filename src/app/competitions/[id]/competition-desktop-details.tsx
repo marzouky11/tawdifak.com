@@ -218,7 +218,7 @@ export function CompetitionDesktopDetails({ competition }: CompetitionDesktopDet
                             </Button>
                         )}
                          {competition.email && (
-                            <Button asChild size="lg" className="bg-[#EA4335] hover:bg-[#EA4335]/90 text-white text-base py-6 active:scale-95 transition-transform font-semibold">
+                            <Button asChild size="lg" className="bg-[#E11D48] hover:bg-[#E11D48]/90 text-white text-base py-6 active:scale-95 transition-transform font-semibold">
                                 <a href={`mailto:${competition.email}`}>
                                     <Mail className="ml-2 h-5 w-5" />
                                     التواصل عبر البريد الإلكتروني
