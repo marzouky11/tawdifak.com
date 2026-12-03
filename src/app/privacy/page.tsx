@@ -124,22 +124,42 @@ export default function PrivacyPolicyPage() {
               .
             </p>
 
-            <h3 className="text-xl font-bold mt-6 mb-3 text-green-600">6. حقوقك وخياراتك</h3>
+            <h3 className="text-xl font-bold mt-6 mb-3 text-green-600">6. الإعلانات وملفات تعريف الارتباط من Google</h3>
+            <p>
+              نستخدم خدمة Google AdSense لعرض الإعلانات على منصة "توظيفك". ويستخدم مورّدون خارجيون، ومن بينهم Google، ملفات تعريف الارتباط (Cookies) لعرض الإعلانات بناءً على زياراتك السابقة لموقعنا أو لمواقع أخرى على الإنترنت. ويتيح استخدام Google لملفات تعريف الارتباط الإعلانية له ولشركائه عرض إعلانات مناسبة لك بناءً على زياراتك لموقعنا و/أو لمواقع أخرى.
+            </p>
+            <p>
+              يمكنك إيقاف الإعلانات المخصصة في أي وقت من خلال{' '}
+              <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                إعدادات الإعلانات في Google
+              </a>
+              ، كما يمكنك إيقاف استخدام ملفات تعريف الارتباط لدى بعض المورّدين الخارجيين للإعلانات المخصصة عبر موقع{' '}
+              <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                www.aboutads.info
+              </a>
+              . ولمعرفة المزيد عن طريقة استخدام Google للبيانات، يمكنك الاطلاع على{' '}
+              <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                كيفية استخدام Google للبيانات عند استخدامك لمواقع شركائه
+              </a>
+              .
+            </p>
+
+            <h3 className="text-xl font-bold mt-6 mb-3 text-green-600">7. حقوقك وخياراتك</h3>
             <p>
               لديك الحق في الوصول إلى معلوماتك الشخصية وتحديثها أو حذفها. يمكنك القيام بذلك من خلال صفحة ملفك الشخصي وإدارة إعلاناتك. إذا كنت ترغب في حذف حسابك بشكل دائم، يرجى التواصل معنا عبر صفحة <Link href="/contact">اتصل بنا</Link>.
             </p>
 
-            <h3 className="text-xl font-bold mt-6 mb-3 text-green-600">7. خصوصية الأطفال</h3>
+            <h3 className="text-xl font-bold mt-6 mb-3 text-green-600">8. خصوصية الأطفال</h3>
             <p>
               منصة "توظيفك" غير موجهة للأطفال دون سن 18 عامًا. نحن لا نجمع عمدًا أي معلومات شخصية من الأطفال. إذا اكتشفنا أننا قمنا بجمع معلومات من طفل دون موافقة والديه، سنتخذ الخطوات اللازمة لإزالة هذه المعلومات في أسرع وقت ممكن.
             </p>
 
-            <h3 className="text-xl font-bold mt-6 mb-3 text-green-600">8. التغييرات على سياسة الخصوصية</h3>
+            <h3 className="text-xl font-bold mt-6 mb-3 text-green-600">9. التغييرات على سياسة الخصوصية</h3>
             <p>
               قد نقوم بتحديث سياسة الخصوصية هذه من وقت لآخر لتعكس التغييرات في ممارساتنا أو لأسباب تشغيلية أو قانونية. سنقوم بإعلامك بأي تغييرات جوهرية عن طريق نشر السياسة الجديدة على هذه الصفحة وتحديث تاريخ "آخر تحديث". نشجعك على مراجعة هذه الصفحة بشكل دوري لتكون على اطلاع دائم.
             </p>
 
-            <h3 className="text-xl font-bold mt-6 mb-3 text-green-600">9. الاتصال بنا</h3>
+            <h3 className="text-xl font-bold mt-6 mb-3 text-green-600">10. الاتصال بنا</h3>
             <p>
               إذا كانت لديك أي أسئلة أو مخاوف بشأن سياسة الخصوصية هذه، فلا تتردد في التواصل معنا عبر صفحة <Link href="/contact">اتصل بنا</Link>.
             </p>
